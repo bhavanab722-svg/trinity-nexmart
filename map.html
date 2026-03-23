@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Mart Navigation</title>
+<style>
+body { background:pink; text-align:center; font-family:Arial; }
+.map { position:relative; width:450px; height:450px; margin:auto; background:lightblue; border:3px solid black; }
+.block { position:absolute; background:black; color:white; padding:5px; font-size:12px; }
+.active { background:yellow !important; color:black; font-weight:bold; }
+
+.b1 { bottom:10px; right:230px; } 
+.b2 { bottom:10px; right:340px; }
+.b3 { top:180px; left:20px; } 
+.b4 { top:10px; right:10px; }
+.b5 { top:200px; left:200px; } 
+.b6 { top:10px; left:10px; }
+.b7 { bottom:10px; right:120px; }
+
+.entrance, .billing { position:absolute; background:black; color:white; padding:3px 6px; font-weight:bold; }
+.entrance { right:10px; bottom:200px; }
+.billing { right:10px; bottom:10px; }
+
+.user { position:absolute; font-size:22px; z-index:10; }
+.target { position:absolute; font-size:22px; z-index:10; }
+
+.line { position:absolute; background:blue; height:12px; border-radius:6px; z-index:5; }
+.arrow { position:absolute; width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-bottom:12px solid black; z-index:6; transform-origin:center center; }
+</style>
+</head>
+<body>
+
+<h2 id="title"></h2>
+<h3 id="dir"></h3>
+
+<div class="map" id="map">
+  <div class="block b1" id="block1">Block 1</div>
+  <div class="block b2" id="block2">Block 2</div>
+  <div class="block b3" id="block3">Block 3</div>
+  <div class="block b4" id="block4">Block 4</div>
+  <div class="block b5" id="block5">Block 5</div>
+  <div class="block b6" id="block6">Block 6</div>
+  <div class="block b7" id="block7">Block 7</div>
+
+  <div class="entrance" id="entrance">ENTRANCE</div>
+  <div class="billing" id="billing">BILLING</div>
+
+  <div id="user" class="user">🧍</div>
+  <div id="target" class="target">📍</div>
+</div>
+
+<script>
+// SECTION → BLOCK
+let sectionBlock = {1:1,2:1,3:1,4:2,5:2,6:2,7:3,8:3,9:3,10:4,11:4,12:4,13:4,14:5,15:5,16:6,17:7};
+
+// ITEM → SECTION
+let productMap = {
+"car toy":1,"doll toy":1,"playing kit":1,"chess board":2,"dice":2,"snake and ladder":2,
+"books":3,"notes":3,"diary":3,"files":3,"pens":3,"markers":3,"paints":3,"color pens":3,
+"water bottle":3,"drinking water":3,"apple juice":4,"mango juice":4,"fruit juice":4,
+"fanta":5,"fruitmix":5,"cocacola":5,"mazza":5,"pepsi":5,"50/50":6,"mom's magic":6,
+"little heart":6,"marie gold":6,"crack jack":6,"jim jam":6,"good day":6,"unibic":6,"milkbikis":6,
+"maggi":7,"yippee":7,"popcorn":7,"horlicks":7,"bru":7,"sunflower":8,"parachute":8,"jasmine":8,"johnson":8,
+"dove":9,"nivea":9,"fogg":9,"rexona":9,"himalaya":10,"clinic plus":10,"ponds":10,
+"lifebuoy":11,"dettol":11,"lux":11,"colgate":11,"whisper":12,"stayfree":12,
+"vim":13,"harpic":13,"lizol":13,"tomato":14,"carrot":14,"potato":14,
+"apple":15,"banana":15,"orange":15,"rice":16,"wheat":16,"dal":16,"milk":17,"curd":17,"cheese":17
+};
+
+// Get item
+let item = localStorage.getItem("item");
+if(!item){ document.getElementById("title").innerText="❌ No item selected"; throw new Error(); }
+item = item.toLowerCase().trim();
+let section = productMap[item];
+if(!section){ document.getElementById("title").innerText="❌ Item not found"; throw new Error(); }
+let block = sectionBlock[section];
+
+// Show title
+document.getElementById("title").innerText = item.toUpperCase()+" → Section "+section+" → Block "+block;
+document.getElementById("block"+block).classList.add("active");
+
+let map = document.getElementById("map");
+let user = document.getElementById("user");
+let targetEl = document.getElementById("target");
+let entranceEl = document.getElementById("entrance");
+let blockEl = document.getElementById("block"+block);
+
+function getCenter(el){ 
+  let r = el.getBoundingClientRect(); 
+  let mapR = map.getBoundingClientRect(); 
+  return [r.left-mapR.left + r.width/2, r.top-mapR.top + r.height/2]; 
+}
+
+// Path: straight → turn → straight
+let start = getCenter(entranceEl);
+let end = getCenter(blockEl);
+let offset = 20; // stop before block
+let pathPoints = [
+  [start[0], start[1]],          // Entrance
+  [start[0], end[1]-offset],     // vertical
+  [end[0], end[1]-offset]        // horizontal
+];
+
+// Draw path + arrows
+for(let i=0;i<pathPoints.length-1;i++){
+  let [x1,y1]=pathPoints[i];
+  let [x2,y2]=pathPoints[i+1];
+  let line=document.createElement("div");
+  line.className="line";
+  if(x1==x2){ line.style.left=x1-6+"px"; line.style.top=Math.min(y1,y2)+"px"; line.style.width="12px"; line.style.height=Math.abs(y2-y1)+"px"; }
+  else{ line.style.left=Math.min(x1,x2)+"px"; line.style.top=y1-6+"px"; line.style.width=Math.abs(x2-x1)+"px"; line.style.height="12px"; }
+  map.appendChild(line);
+
+  let arrow = document.createElement("div");
+  arrow.className="arrow";
+  let angle = Math.atan2(y2-y1,x2-x1)*180/Math.PI + 90;
+  arrow.style.transform = "rotate("+angle+"deg)";
+  arrow.style.left = (x1+x2)/2 - 6 +"px";
+  arrow.style.top  = (y1+y2)/2 - 6 +"px";
+  map.appendChild(arrow);
+}
+
+// Place target
+targetEl.style.left = end[0]+"px";
+targetEl.style.top  = end[1]-offset+"px";
+
+// Voice instructions for each segment
+let voiceInstructions = [];
+for(let i=0;i<pathPoints.length-1;i++){
+  let dx = pathPoints[i+1][0]-pathPoints[i][0];
+  let dy = pathPoints[i+1][1]-pathPoints[i][1];
+  if(Math.abs(dy)>Math.abs(dx)) voiceInstructions.push("Go straight");
+  else voiceInstructions.push(dx>0?"Turn right → Go straight":"Turn left → Go straight");
+}
+
+// Move emoji along path with voice
+let segIndex=0;
+function moveEmoji(){
+  if(segIndex>=pathPoints.length-1) return;
+  let [x1,y1]=pathPoints[segIndex];
+  let [x2,y2]=pathPoints[segIndex+1];
+  let steps = 25;
+  let dx=(x2-x1)/steps, dy=(y2-y1)/steps;
+  let step=0;
+
+  // Speak segment
+  let utter = new SpeechSynthesisUtterance(voiceInstructions[segIndex]);
+  speechSynthesis.speak(utter);
+
+  function stepMove(){
+    if(step<=steps){
+      user.style.left=x1+dx*step+"px";
+      user.style.top=y1+dy*step+"px";
+      step++;
+      requestAnimationFrame(stepMove);
+    } else { segIndex++; setTimeout(moveEmoji,300); }
+  }
+  stepMove();
+}
+
+document.getElementById("dir").innerText="➡ Follow blue path → Reach Block "+block;
+moveEmoji();
+</script>
+
+</body>
+</html>

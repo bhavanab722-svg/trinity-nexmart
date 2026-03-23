@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Mart</title>
+
+<style>
+body {
+  text-align:center;
+  font-family:Arial;
+  background:#ffc0cb;
+}
+
+h1 { margin-top:20px; }
+
+.banner {
+  width:90%;
+  max-width:600px;
+  height:250px;
+  object-fit:cover;
+  border-radius:15px;
+  margin:15px;
+}
+
+.btn {
+  padding:10px 20px;
+  border:none;
+  border-radius:20px;
+  background:blue;
+  color:white;
+  cursor:pointer;
+}
+
+.search-box {
+  width:60%;
+  padding:12px;
+  border-radius:25px;
+  border:1px solid #ccc;
+  font-size:16px;
+}
+
+/* products */
+.products {
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap:15px;
+  padding:20px;
+}
+
+.card {
+  background:white;
+  padding:10px;
+  border-radius:10px;
+  box-shadow:0 2px 5px rgba(0,0,0,0.2);
+  cursor:pointer;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>🛒 Trinity Nex Mart</h1>
+
+<img class="banner" src="https://img.freepik.com/premium-vector/people-shopping-mall_18591-35145.jpg">
+
+<br>
+
+<button class="btn" onclick="window.location='products.html'">View Products</button>
+
+<br><br>
+
+<input type="text" id="search" class="search-box" placeholder="🔍 Search product...">
+
+<!-- PRODUCTS (Milk removed) -->
+<div class="products" id="productSection" style="display:none;">
+
+<div class="card" onclick="selectItem('pepsi')">Pepsi</div>
+
+<div class="card" onclick="selectItem('maggi')">Maggi</div>
+
+<div class="card" onclick="selectItem('dove')">Dove</div>
+
+<div class="card" onclick="selectItem('colgate')">Colgate</div>
+
+<div class="card" onclick="selectItem('apple')">Apple</div>
+
+<div class="card" onclick="selectItem('tomato')">Tomato</div>
+
+<div class="card" onclick="selectItem('rice')">Rice</div>
+
+</div>
+
+<script>
+
+function showProducts(){
+  document.getElementById("productSection").style.display = "grid";
+}
+
+function selectItem(item){
+  localStorage.setItem("item", item);
+  window.location = "map.html";
+}
+
+// search
+document.getElementById("search").addEventListener("keypress", function(e){
+  if(e.key === "Enter"){
+    let item = this.value.toLowerCase();
+    localStorage.setItem("item", item);
+    window.location = "map.html";
+  }
+});
+
+</script>
+
+</body>
+</html>
